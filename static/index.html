@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlideCraft: соберите презентацию из своих текстов и фото</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="wrap top">
+  <a class="logo" href="#"><img src="/static/img/logo.png" alt="">SlideCraft</a>
+  <div>
+    <a href="#how">Как это работает</a><a href="#template">Шаблон</a><a href="#faq">Вопросы</a>
+    <a class="pill" href="#create">Создать</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <h1>Презентация за пять минут</h1>
+    <p>Впишите тексты, добавьте фото. Они сами встанут в готовый шаблон, а вы скачаете файл для PowerPoint. Без дизайна, без выравнивания и без возни с размерами картинок.</p>
+    <a class="btn" href="#create">Собрать презентацию</a>
+  </div>
+  <div class="fan" aria-hidden="true">
+    <img src="/static/img/text1.jpg" alt="">
+    <img src="/static/img/text2.jpg" alt="">
+    <img src="/static/img/title.jpg" alt="">
+  </div>
+</header>
+
+<section id="how" class="wrap">
+  <h2>Три шага до готового файла</h2>
+  <div class="steps">
+    <div><b>1</b><h3>Впишите текст</h3><p>Тема, автор и заголовки слайдов. Пункты пишите с новой строки, каждый станет строкой с точкой.</p></div>
+    <div><b>2</b><h3>Добавьте фото</h3><p>Одно или два на слайд, в любом формате. Мы повернём их как надо, уменьшим вес и подгоним под единую рамку.</p></div>
+    <div><b>3</b><h3>Скачайте .pptx</h3><p>Файл откроется в PowerPoint, Google Презентациях и LibreOffice. Дальше его можно править как обычно.</p></div>
+  </div>
+</section>
+
+<section id="template" class="wrap">
+  <h2>Как выглядят слайды</h2>
+  <p class="lead">Оформление взято из готовой презентации: белый фон, заголовок и текст слева, фото справа.</p>
+  <div class="gallery">
+    <figure><img src="/static/img/title.jpg" alt="Титульный слайд"><figcaption><b>Титульный</b>Тема, автор и фото на обложке.</figcaption></figure>
+    <figure><img src="/static/img/text1.jpg" alt="Слайд с текстом и одним фото"><figcaption><b>Текст и фото</b>Одно фото получает большую рамку справа.</figcaption></figure>
+    <figure><img src="/static/img/text2.jpg" alt="Слайд с текстом и двумя фото"><figcaption><b>Текст и два фото</b>Две рамки поменьше, друг под другом.</figcaption></figure>
+    <figure><img src="/static/img/end.jpg" alt="Финальный слайд"><figcaption><b>Финал</b>Фраза благодарности, которую можно заменить.</figcaption></figure>
+  </div>
+</section>
+
+<section id="create" class="wrap">
+  <h2>Заполните слайды</h2>
+  <div class="builder">
+    <aside>
+      <h3>Что важно знать</h3>
+      <ul>
+        <li>Для слайда с двумя фото лучше брать горизонтальные снимки: их рамки вытянутые, у вертикальных обрежется больше.</li>
+        <li>Пустые слайды в файл не попадут, заполните только нужные.</li>
+        <li>Фото: JPG, PNG или WEBP до 10 МБ. Рамки одинаковые на всех слайдах, лишние края подрезаются.</li>
+        <li>Одно фото получает большую рамку, два фото — две поменьше.</li>
+        <li>Если у слайда нет фото, текст растянется на всю ширину.</li>
+        <li>Размер букв подбирается сам, чтобы текст влез на слайд.</li>
+      </ul>
+    </aside>
+    <form action="/create" method="post" enctype="multipart/form-data">
+      <section class="sheet split">
+        <div>
+          <h3><span class="n">1</span>Титульный слайд</h3>
+          <label>Тема <input name="title" maxlength="80" required placeholder="Республика Северная Осетия"></label>
+          <label>Автор <input name="author" maxlength="80" placeholder="Выполнил Иванов Иван"></label>
+        </div>
+        <div class="photos">
+          {{cover}}
+        </div>
+      </section>
+      {{slides}}
+      <div id="custom-slides" data-start="{{custom_start}}" data-max="{{custom_max}}"></div>
+      <button type="button" class="add" id="add-slide">＋ Добавить свой слайд</button>
+      <p class="add-hint">Нужен слайд, которого нет в списке? Добавьте свой: название, текст и до двух фото.</p>
+      <section class="sheet final">
+        <input type="checkbox" id="ending-on" name="with_ending" value="1" class="toggle" checked>
+        <div class="final-head">
+          <h3><span class="n">{{total}}</span>Финальный слайд</h3>
+          <label for="ending-on" class="switch"><span class="track"></span><span class="switch-state"><span class="state-on">Включён</span><span class="state-off">Выключен</span></span><span class="sr">Показывать финальный слайд</span></label>
+        </div>
+        <div class="final-body">
+          <label>Фраза в конце <input name="ending" maxlength="60" value="СПАСИБО ЗА ВНИМАНИЕ!"></label>
+          <p class="hint">Фразу можно заменить на любую другую или выключить слайд совсем.</p>
+        </div>
+        <p class="final-off">Финального слайда в презентации не будет. Включите переключатель, чтобы вернуть его.</p>
+      </section>
+      <button type="submit" class="submit">Скачать презентацию (.pptx)</button>
+    </form>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Частые вопросы</h2>
+  <details><summary>Сохраняются ли мои тексты и фото?</summary><p>Нет. Данные живут в памяти сервера только пока собирается файл, потом удаляются.</p></details>
+  <details><summary>Можно ли потом изменить презентацию?</summary><p>Да. Это обычный файл .pptx: тексты, фото и расположение можно править в PowerPoint или Google Презентациях.</p></details>
+  <details><summary>Что делать, если текст не помещается на слайд?</summary><p>Размер букв подбирается сам, но у длинного текста он получается мелким. Хорошо читается до пяти пунктов на слайде, а если текста больше, разделите его на два слайда: второй добавьте кнопкой «Добавить свой слайд».</p></details>
+  <details><summary>Можно ли убрать финальный слайд?</summary><p>Да. У финального слайда есть переключатель: выключите его, и слайда с благодарностью в презентации не будет. Вернуть его можно тем же переключателем, а фразу можно просто заменить на свою.</p></details>
+  <details><summary>Не обрежется ли важное на фото?</summary><p>Фото подгоняется под единую рамку, поэтому края могут подрезаться. Полный снимок остаётся в файле: в PowerPoint выберите фото, откройте «Формат рисунка», затем «Обрезка» и сдвиньте кадр.</p></details>
+</section>
+
+<template id="custom-tpl">{{custom_template}}</template>
+<script>
+const form = document.querySelector('form');
+
+const updateDrop = (input) => {
+  const box = input.closest('label');
+  const file = input.files[0];
+  if (input.dataset.url) URL.revokeObjectURL(input.dataset.url);
+  input.dataset.url = file ? URL.createObjectURL(file) : '';
+  box.classList.toggle('has-file', Boolean(file));
+  box.querySelector('img').src = input.dataset.url;
+  box.querySelector('.drop-name').textContent = file ? file.name : '';
+};
+form.addEventListener('change', (e) => { if (e.target.matches('input[type=file]')) updateDrop(e.target); });
+form.addEventListener('click', (e) => {
+  const clear = e.target.closest('.drop-clear');
+  if (!clear) return;
+  e.preventDefault();
+  const input = clear.closest('label').querySelector('input[type=file]');
+  input.value = '';
+  updateDrop(input);
+});
+form.querySelectorAll('input[type=file]').forEach(updateDrop);
+
+const list = document.getElementById('custom-slides');
+const addButton = document.getElementById('add-slide');
+const template = document.getElementById('custom-tpl');
+const max = Number(list.dataset.max);
+let nextIndex = Number(list.dataset.start);
+
+const renumber = () => {
+  const slides = form.querySelectorAll('details[data-slide]');
+  slides.forEach((slide, i) => {
+    slide.querySelector('.n').textContent = i + 2;
+    slide.querySelector('.num').textContent = i + 2;
+  });
+  document.querySelector('.final .n').textContent = slides.length + 2;
+  addButton.disabled = list.children.length >= max;
+};
+addButton.addEventListener('click', () => {
+  if (list.children.length >= max) return;
+  list.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('@@', nextIndex++));
+  renumber();
+  list.lastElementChild.querySelector('input[name^=title_]').focus();
+});
+list.addEventListener('click', (e) => {
+  if (!e.target.closest('.slide-del')) return;
+  e.target.closest('details').remove();
+  renumber();
+});
+renumber();
+</script>
+</body>
+</html>
